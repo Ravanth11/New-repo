@@ -2,8 +2,13 @@ import argparse
 from flask import Flask, jsonify, request, render_template, redirect, url_for, session
 from datetime import timedelta
 import os
+import sys
 
-from .middleware import DetectionMiddleware
+# Add parent directory to path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app.middleware import DetectionMiddleware
+from security.api import register_security_api
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 app.secret_key = os.environ.get('FLASK_SECRET', 'devsecret')
@@ -90,12 +95,21 @@ def main():
     parser.add_argument('--host', type=str, default='127.0.0.1')
     parser.add_argument('--conf_threshold', type=float, default=0.5)
     args = parser.parse_args()
+    
+    # Register security API
+    register_security_api(app)
+    
     # attach middleware
     app.detector_mw = DetectionMiddleware(
         app,
         auto_mitigation=args.auto_mitigation,
         conf_threshold=args.conf_threshold,
     )
+    
+    print(f"🚀 Starting Flask app on {args.host}:{args.port}")
+    print(f"🛡️  Security enabled with auto_mitigation={args.auto_mitigation}")
+    print(f"📊 Security API: http://{args.host}:{args.port}/api/security/health")
+    
     app.run(host=args.host, port=args.port)
 
 

@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251109-125318",
+  "type": "waf_violation",
+  "severity": "critical",
+  "description": "Critical WAF violation from 127.0.0.1",
+  "status": "open",
+  "created_at": "2025-11-09T12:53:18.462918",
+  "updated_at": "2025-11-09T12:53:18.462918",
+  "events": [
+    "EVD-20251109-125318-463936"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

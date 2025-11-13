@@ -4,9 +4,12 @@ import time
 from collections import deque, defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Deque, Dict, Any
-from flask import request, g
+from flask import request, g, Response
 from models.ensemble import EnsembleDetector
 from models.explain import generate_explanation
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from security.orchestrator import SecurityOrchestrator
 
 
 class RealtimeFeatureStore:
@@ -50,6 +53,13 @@ class DetectionMiddleware:
         os.makedirs(os.path.dirname(self.events_path), exist_ok=True)
         self.auto_mitigation = auto_mitigation
         self.conf_threshold = conf_threshold
+        
+        # Initialize advanced security orchestrator
+        self.security_orchestrator = SecurityOrchestrator({
+            'auto_block_threshold': 0.8,
+            'auto_tarpit_threshold': 0.6,
+            'enable_auto_response': auto_mitigation
+        })
 
     def _log_event(self, payload: Dict[str, Any]):
         with open(self.events_path, 'a', encoding='utf-8') as f:
@@ -57,6 +67,41 @@ class DetectionMiddleware:
 
     def before(self):
         g._start_time = time.time()
+        
+        # Advanced security pre-processing
+        ip = request.headers.get('X-Forwarded-For', request.remote_addr or '0.0.0.0').split(',')[0].strip()
+        
+        # Build request data for security analysis
+        request_data = {
+            'src_ip': ip,
+            'method': request.method,
+            'path': request.path,
+            'headers': dict(request.headers),
+            'user_agent': request.headers.get('User-Agent', '-'),
+            'query_params': dict(request.args),
+        }
+        
+        # Run comprehensive security analysis
+        security_analysis = self.security_orchestrator.analyze_request(request_data)
+        g._security_analysis = security_analysis
+        
+        # Handle security decisions
+        if security_analysis['decision'] == 'block':
+            return Response(
+                json.dumps({
+                    'error': 'Access Denied',
+                    'reason': 'Security policy violation',
+                    'request_id': str(time.time())
+                }),
+                status=403,
+                mimetype='application/json'
+            )
+        elif security_analysis['decision'] == 'honeypot':
+            # Redirect to honeypot handler
+            return self.security_orchestrator.honeypot.handle_honeypot_request(request.path)
+        elif security_analysis['decision'] == 'tarpit':
+            # Slow down the attacker
+            return self.security_orchestrator.tarpit.slow_response()
 
     def after(self, response):
         try:

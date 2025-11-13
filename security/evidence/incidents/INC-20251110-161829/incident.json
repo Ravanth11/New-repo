@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251110-161829",
+  "type": "automated_block",
+  "severity": "high",
+  "description": "Automatically blocked IP 127.0.0.1 due to threat level 0.85",
+  "status": "open",
+  "created_at": "2025-11-10T16:18:29.787685",
+  "updated_at": "2025-11-10T16:18:29.787685",
+  "events": [
+    "EVD-20251110-161829-788688"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

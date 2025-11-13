@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251109-132404",
+  "type": "honeypot_interaction",
+  "severity": "high",
+  "description": "IP 127.0.0.1 accessed honeypot endpoint /phpmyadmin",
+  "status": "open",
+  "created_at": "2025-11-09T13:24:04.625200",
+  "updated_at": "2025-11-09T13:24:04.625200",
+  "events": [
+    "EVD-20251109-132404-625714"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

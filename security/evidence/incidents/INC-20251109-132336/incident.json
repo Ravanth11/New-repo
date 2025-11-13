@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251109-132336",
+  "type": "honeypot_interaction",
+  "severity": "high",
+  "description": "IP 127.0.0.1 accessed honeypot endpoint /.env",
+  "status": "open",
+  "created_at": "2025-11-09T13:23:36.178749",
+  "updated_at": "2025-11-09T13:23:36.178749",
+  "events": [
+    "EVD-20251109-132336-179779"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

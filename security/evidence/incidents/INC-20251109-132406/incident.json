@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251109-132406",
+  "type": "honeypot_interaction",
+  "severity": "high",
+  "description": "IP 127.0.0.1 accessed honeypot endpoint /backup.sql",
+  "status": "open",
+  "created_at": "2025-11-09T13:24:06.752241",
+  "updated_at": "2025-11-09T13:24:06.752241",
+  "events": [
+    "EVD-20251109-132406-753267"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

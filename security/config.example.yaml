@@ -1,0 +1,259 @@
+# Advanced Security Configuration
+# Copy to config.yaml and customize for your environment
+
+# Security Orchestrator Settings
+orchestrator:
+  auto_block_threshold: 0.8        # Threat level for automatic IP blocking (0.0-1.0)
+  auto_tarpit_threshold: 0.6       # Threat level for tarpitting (0.0-1.0)
+  enable_auto_response: true       # Enable automated security responses
+  max_incidents_per_ip: 10         # Max incidents before permanent block
+
+# Web Application Firewall (WAF)
+waf:
+  enabled: true
+  mode: block                      # block, monitor, or off
+  rate_limiting:
+    enabled: true
+    max_requests_per_minute: 100
+    max_requests_per_hour: 1000
+    burst_size: 20
+  
+  # Rule categories to enable
+  rule_categories:
+    - sql_injection
+    - xss
+    - path_traversal
+    - command_injection
+    - xxe
+    - ssrf
+    - file_upload
+  
+  # Custom rules
+  custom_rules:
+    - rule_id: CUSTOM-001
+      name: Block specific user agents
+      pattern: "(bot|crawler|scraper)"
+      action: block
+      severity: medium
+      enabled: true
+
+# Threat Intelligence
+threat_intel:
+  enabled: true
+  cache_ttl_hours: 24
+  
+  # External threat feeds (configure API keys)
+  feeds:
+    abuseipdb:
+      enabled: false
+      api_key: YOUR_API_KEY_HERE
+    
+    alienvault_otx:
+      enabled: false
+      api_key: YOUR_API_KEY_HERE
+    
+    virustotal:
+      enabled: false
+      api_key: YOUR_API_KEY_HERE
+  
+  # Geolocation blocking
+  geo_blocking:
+    enabled: false
+    blocked_countries: []  # ISO country codes: ['CN', 'RU', 'KP']
+    high_risk_countries: ['CN', 'RU', 'KP', 'IR']
+  
+  # ASN blocking
+  asn_blocking:
+    enabled: false
+    blocked_asns: []  # ASN numbers to block
+
+# Behavioral Analysis
+behavioral_analysis:
+  enabled: true
+  profile_window_size: 1000        # Number of requests to track
+  
+  # Anomaly detection thresholds
+  thresholds:
+    high_request_rate: 100         # Requests per minute
+    high_error_rate: 0.5           # 50% error rate
+    user_agent_changes: 5          # Max UA changes before flagging
+    endpoint_diversity: 50         # Max unique endpoints
+    rapid_activity_window: 300     # Seconds for new entity detection
+    rapid_activity_threshold: 100  # Requests in window
+
+# Honeypot System
+honeypot:
+  enabled: true
+  log_all_interactions: true
+  
+  # Honeypot endpoints (path: type)
+  endpoints:
+    /admin: admin_panel
+    /phpmyadmin: database_admin
+    /.env: config_file
+    /.git/config: git_config
+    /wp-admin: wordpress_admin
+    /backup.sql: database_backup
+    /config.php: config_file
+    /.aws/credentials: aws_credentials
+    /api/v1/users: user_enumeration
+    /debug: debug_endpoint
+  
+  # Tarpit settings
+  tarpit:
+    enabled: true
+    delay_seconds: 30
+    max_connections_per_ip: 3
+
+# Digital Forensics
+forensics:
+  enabled: true
+  evidence_retention_days: 90
+  compress_evidence: true          # Use gzip compression
+  
+  # Incident auto-creation rules
+  auto_create_incidents:
+    critical_waf_violations: true
+    honeypot_interactions: true
+    high_threat_ips: true
+    behavioral_anomalies: false    # Too noisy, manual review recommended
+  
+  # Evidence collection
+  collect_full_requests: true      # Store complete request data
+  collect_response_data: false     # Don't store response bodies (privacy)
+
+# Cryptography
+crypto:
+  keys_dir: security/keys
+  
+  # Key rotation
+  rotation:
+    enabled: false
+    rotation_days: 90
+  
+  # Encryption settings
+  encryption:
+    algorithm: AES-256-GCM
+    key_derivation: PBKDF2
+    iterations: 100000
+  
+  # JWT settings
+  jwt:
+    algorithm: RS256
+    default_expiry_hours: 24
+    max_expiry_hours: 720          # 30 days
+
+# Logging
+logging:
+  level: INFO                      # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  
+  # Log destinations
+  destinations:
+    file:
+      enabled: true
+      path: logs/security.log
+      max_size_mb: 100
+      backup_count: 10
+    
+    syslog:
+      enabled: false
+      host: localhost
+      port: 514
+    
+    elasticsearch:
+      enabled: false
+      hosts: ['localhost:9200']
+      index: security-logs
+  
+  # What to log
+  log_events:
+    all_requests: false            # Very verbose
+    blocked_requests: true
+    waf_violations: true
+    anomalies: true
+    incidents: true
+    honeypot_interactions: true
+
+# API Settings
+api:
+  enabled: true
+  prefix: /api/security
+  
+  # Authentication
+  authentication:
+    enabled: false                 # Enable JWT authentication for API
+    require_token: false
+  
+  # Rate limiting for API
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+
+# Dashboard
+dashboard:
+  enabled: true
+  port: 8501
+  
+  # Features
+  features:
+    real_time_monitoring: true
+    incident_management: true
+    waf_configuration: true
+    threat_intel_lookup: true
+    forensics_viewer: true
+
+# Notifications (future enhancement)
+notifications:
+  enabled: false
+  
+  email:
+    enabled: false
+    smtp_host: smtp.gmail.com
+    smtp_port: 587
+    from_address: security@example.com
+    to_addresses: ['admin@example.com']
+  
+  slack:
+    enabled: false
+    webhook_url: YOUR_WEBHOOK_URL
+  
+  # Alert conditions
+  alerts:
+    critical_incidents: true
+    high_threat_ips: true
+    multiple_waf_violations: true
+    honeypot_interactions: false
+
+# Integration
+integrations:
+  # SIEM integration
+  siem:
+    enabled: false
+    type: splunk                   # splunk, elasticsearch, qradar
+    endpoint: https://siem.example.com
+  
+  # Firewall integration
+  firewall:
+    enabled: false
+    type: iptables                 # iptables, pf, windows_firewall
+    auto_block: false
+
+# Performance
+performance:
+  # Caching
+  cache:
+    enabled: true
+    threat_intel_ttl: 3600         # 1 hour
+    behavioral_profiles_ttl: 1800  # 30 minutes
+  
+  # Async processing
+  async_processing:
+    enabled: false
+    workers: 4
+
+# Development/Testing
+development:
+  debug_mode: false
+  bypass_security: false           # NEVER enable in production!
+  mock_threat_intel: false
+  test_mode: false

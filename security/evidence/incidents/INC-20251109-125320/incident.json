@@ -1,0 +1,15 @@
+{
+  "incident_id": "INC-20251109-125320",
+  "type": "honeypot_interaction",
+  "severity": "high",
+  "description": "IP 127.0.0.1 accessed honeypot endpoint /admin",
+  "status": "open",
+  "created_at": "2025-11-09T12:53:20.519757",
+  "updated_at": "2025-11-09T12:53:20.519757",
+  "events": [
+    "EVD-20251109-125320-520266"
+  ],
+  "affected_assets": [],
+  "indicators_of_compromise": [],
+  "response_actions": []
+}

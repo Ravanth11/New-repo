@@ -50,22 +50,49 @@ def _fallback_text(decision: str, confidence: float, shap_top: List[Tuple[str, f
 
 
 def _try_llm(features: Dict[str, Any], confidence: float) -> str | None:
-    api_key = os.environ.get('OPENAI_API_KEY')
-    if not api_key:
-        return None
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=api_key)
-        prompt = PROMPT_TEMPLATE.format(features=features, confidence=confidence, shap=_rank_top_features(features))
-        resp = client.chat.completions.create(
-            model=os.environ.get('OPENAI_MODEL', 'gpt-4o-mini'),
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
-            max_tokens=220,
-        )
-        return resp.choices[0].message.content.strip()
-    except Exception:
-        return None
+    """
+    Try to get LLM explanation using either Gemini or OpenAI
+    Priority: Gemini > OpenAI
+    """
+    prompt = PROMPT_TEMPLATE.format(features=features, confidence=confidence, shap=_rank_top_features(features))
+    
+    # Try Gemini first
+    gemini_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
+    if gemini_key:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=gemini_key)
+            model = genai.GenerativeModel(os.environ.get('GEMINI_MODEL', 'gemini-pro'))
+            response = model.generate_content(
+                prompt,
+                generation_config={
+                    'temperature': 0.2,
+                    'max_output_tokens': 220,
+                }
+            )
+            return response.text.strip()
+        except Exception as e:
+            print(f"Gemini API error: {e}")
+            pass
+    
+    # Fallback to OpenAI
+    openai_key = os.environ.get('OPENAI_API_KEY')
+    if openai_key:
+        try:
+            from openai import OpenAI
+            client = OpenAI(api_key=openai_key)
+            resp = client.chat.completions.create(
+                model=os.environ.get('OPENAI_MODEL', 'gpt-4o-mini'),
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.2,
+                max_tokens=220,
+            )
+            return resp.choices[0].message.content.strip()
+        except Exception as e:
+            print(f"OpenAI API error: {e}")
+            pass
+    
+    return None
 
 
 def generate_explanation(features: Dict[str, Any], decision_payload: Dict[str, Any]) -> str:
